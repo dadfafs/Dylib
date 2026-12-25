@@ -1,0 +1,34 @@
+name: Shellswap Framework
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  swap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download framework from Release
+        run: |
+          gh release download v1 --pattern "*" --dir ./fw
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Find framework binary
+        id: fw
+        run: |
+          FILE=$(find ./fw -type f | head -1)
+          echo "file=$FILE" >> $GITHUB_OUTPUT
+
+      - name: Replace framework with dylib
+        run: |
+          cp cheat.dylib "${{ steps.fw.outputs.file }}"
+
+      - name: Upload patched framework
+        uses: actions/upload-artifact@v4
+        with:
+          name: patched-framework
+          path: ${{ steps.fw.outputs.file }}
