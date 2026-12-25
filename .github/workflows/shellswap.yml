@@ -13,22 +13,16 @@ jobs:
 
       - name: Download framework from Release
         run: |
-          gh release download v1 --pattern "*" --dir ./fw
+          gh release download V1 --repo ${{ github.repository }} --pattern "UnityFramework" --dir ./fw
         env:
           GH_TOKEN: ${{ github.token }}
 
-      - name: Find framework binary
-        id: fw
-        run: |
-          FILE=$(find ./fw -type f | head -1)
-          echo "file=$FILE" >> $GITHUB_OUTPUT
-
       - name: Replace framework with dylib
         run: |
-          cp cheat.dylib "${{ steps.fw.outputs.file }}"
+          cp 333.dylib ./fw/UnityFramework
 
       - name: Upload patched framework
         uses: actions/upload-artifact@v4
         with:
           name: patched-framework
-          path: ${{ steps.fw.outputs.file }}
+          path: ./fw/UnityFramework
